@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="pt">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Exemplo: Menu HTML + CSS + JS</title>
+  <style>
+    /* Reset simples */
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root{
+      --bg: #0f172a;
+      --card: #0b1220;
+      --accent: #60a5fa;
+      --muted: #94a3b8;
+      --glass: rgba(255,255,255,0.03);
+      --radius: 12px;
+      --gap: 16px;
+      font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      color-scheme: dark;
+    }
+
+    body{
+      background: linear-gradient(180deg, #071029 0%, #071320 100%);
+      color: #e6eef8;
+      padding: 28px;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      line-height: 1.4;
+    }
+
+    .container{
+      width: 100%;
+      max-width: 900px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border-radius: 16px;
+      padding: 22px;
+      box-shadow: 0 10px 30px rgba(2,6,23,0.6);
+      display: grid;
+      grid-template-columns: 240px 1fr;
+      gap: var(--gap);
+      align-items: start;
+    }
+
+    .sidebar{
+      background: var(--card);
+      padding: 18px;
+      border-radius: var(--radius);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .brand{
+      font-weight: 700;
+      font-size: 18px;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+
+    .menu-btn{
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--muted);
+      padding: 10px 12px;
+      border-radius: 10px;
+      text-align: left;
+      cursor: pointer;
+      transition: all .15s;
+      width: 100%;
+      font-size: 15px;
+    }
+
+    .menu-btn:hover{ color: #fff; transform: translateX(4px); }
+    .menu-btn.active{
+      background: linear-gradient(90deg, rgba(96,165,250,0.12), rgba(96,165,250,0.06));
+      color: var(--accent);
+      border-color: rgba(96,165,250,0.15);
+      box-shadow: 0 6px 18px rgba(6,10,25,0.45);
+    }
+
+    .main{
+      padding: 18px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.00));
+      border-radius: var(--radius);
+      min-height: 320px;
+    }
+
+    .panel{
+      display: none;
+    }
+
+    .panel.active{ display: block; }
+
+    h2{
+      color: #fff;
+      margin-bottom: 10px;
+      font-size: 20px;
+    }
+
+    label{ display:block; margin-top:10px; color: var(--muted); font-size: 13px; }
+
+    input[type="text"], input[type="number"], textarea, select {
+      margin-top:6px;
+      padding:10px 12px;
+      width: 100%;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.04);
+      background: var(--glass);
+      color: #eaf2ff;
+      font-size: 15px;
+    }
+
+    .row{ display:flex; gap:10px; align-items:center; margin-top:10px; }
+    .btn{
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: none;
+      cursor: pointer;
+      background: linear-gradient(90deg,var(--accent), #4f46e5);
+      color: white;
+      font-weight: 600;
+      box-shadow: 0 6px 18px rgba(79,70,229,0.12);
+    }
+
+    .secondary{
+      background: transparent;
+      border: 1px solid rgba(255,255,255,0.04);
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .result{
+      margin-top: 12px;
+      padding: 12px;
+      background: rgba(255,255,255,0.02);
+      border-radius: 10px;
+      color: #dbeafe;
+    }
+
+    .notes-list{
+      margin-top: 12px;
+      display:flex;
+      flex-direction:column;
+      gap:8px;
+    }
+
+    .note{
+      padding:10px;
+      border-radius:8px;
+      background: rgba(255,255,255,0.02);
+      font-size: 14px;
+      color: var(--muted);
+      display:flex;
+      justify-content:space-between;
+      gap:8px;
+      align-items:center;
+    }
+
+    .note .txt{ flex:1; word-break:break-word; color: #e6eef8; }
+    .note .small{ font-size:12px; color:var(--muted); margin-right:8px; }
+
+    footer{ margin-top: 16px; color: var(--muted); font-size: 13px; }
+
+    @media (max-width:800px){
+      .container{ grid-template-columns: 1fr; padding: 14px; }
+      .sidebar{ flex-direction:row; gap:8px; overflow:auto; padding:10px; }
+      .menu-btn{ flex: 1 0 auto; white-space:nowrap; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container" role="application">
+    <aside class="sidebar" aria-label="Menu">
+      <div class="brand">Exemplo: HTML + CSS + JS</div>
+      <button class="menu-btn active" data-panel="greet">1 • Cumprimentar</button>
+      <button class="menu-btn" data-panel="calc">2 • Calculadora</button>
+      <button class="menu-btn" data-panel="note">3 • Notas</button>
+    </aside>
+
+    <main class="main">
+      <!-- Painel 1: Cumprimentar -->
+      <section id="greet" class="panel active" aria-hidden="false">
+        <h2>Cumprimentar</h2>
+        <label for="nameInput">Qual é o seu nome?</label>
+        <input id="nameInput" type="text" placeholder="Escreva o seu nome..." />
+        <div class="row">
+          <button class="btn" id="greetBtn">Dizer Olá</button>
+          <button class="secondary" id="clearName">Limpar</button>
+        </div>
+        <div id="greetResult" class="result" aria-live="polite" style="display:none"></div>
+      </section>
+
+      <!-- Painel 2: Calculadora -->
+      <section id="calc" class="panel" aria-hidden="true">
+        <h2>Calculadora</h2>
+        <label for="numA">Primeiro número</label>
+        <input id="numA" type="number" step="any" placeholder="0" />
+        <label for="numB">Segundo número</label>
+        <input id="numB" type="number" step="any" placeholder="0" />
+        <label for="op">Operação</label>
+        <select id="op">
+          <option value="+">+</option>
+          <option value="-">-</option>
+          <option value="*">*</option>
+          <option value="/">/</option>
+        </select>
+        <div class="row">
+          <button class="btn" id="calcBtn">Calcular</button>
+          <button class="secondary" id="calcClear">Limpar</button>
+        </div>
+        <div id="calcResult" class="result" style="display:none"></div>
+      </section>
+
+      <!-- Painel 3: Notas -->
+      <section id="note" class="panel" aria-hidden="true">
+        <h2>Guardar / Baixar Nota</h2>
+        <label for="noteText">Escreva a nota (uma linha ou várias linhas)</label>
+        <textarea id="noteText" rows="4" placeholder="Escreva a sua nota aqui..."></textarea>
+        <div class="row">
+          <button class="btn" id="saveNote">Guardar Nota</button>
+          <button class="secondary" id="downloadNote">Descarregar como .txt</button>
+        </div>
+
+        <div class="notes-list" id="notesList" aria-live="polite"></div>
+        <footer>As notas são guardadas localmente no seu navegador (localStorage).</footer>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    // Navegação entre painéis
+    document.querySelectorAll('.menu-btn').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        document.querySelectorAll('.menu-btn').forEach(b=>b.classList.remove('active'));
+        btn.classList.add('active');
+
+        const panel = btn.dataset.panel;
+        document.querySelectorAll('.panel').forEach(p=>{
+          p.classList.remove('active');
+          p.setAttribute('aria-hidden', 'true');
+        });
+        const sel = document.getElementById(panel);
+        sel.classList.add('active');
+        sel.setAttribute('aria-hidden','false');
+      });
+    });
+
+    // Painel Cumprimentar
+    const nameInput = document.getElementById('nameInput');
+    const greetBtn = document.getElementById('greetBtn');
+    const greetResult = document.getElementById('greetResult');
+    const clearName = document.getElementById('clearName');
+
+    greetBtn.addEventListener('click', ()=>{
+      const name = (nameInput.value || '').trim() || 'Amigo';
+      greetResult.style.display = 'block';
+      greetResult.textContent = `Olá, ${name}! Prazer em conhecê-lo.`;
+    });
+
+    clearName.addEventListener('click', ()=>{
+      nameInput.value = '';
+      greetResult.style.display = 'none';
+      nameInput.focus();
+    });
+
+    // Calculadora
+    const numA = document.getElementById('numA');
+    const numB = document.getElementById('numB');
+    const op = document.getElementById('op');
+    const calcBtn = document.getElementById('calcBtn');
+    const calcResult = document.getElementById('calcResult');
+    const calcClear = document.getElementById('calcClear');
+
+    calcBtn.addEventListener('click', ()=>{
+      const a = parseFloat(numA.value);
+      const b = parseFloat(numB.value);
+      const operation = op.value;
+
+      if (Number.isNaN(a) || Number.isNaN(b)) {
+        calcResult.style.display = 'block';
+        calcResult.textContent = 'Por favor insira números válidos.';
+        return;
+      }
+
+      let res;
+      try {
+        if (operation === '+') res = a + b;
+        else if (operation === '-') res = a - b;
+        else if (operation === '*') res = a * b;
+        else if (operation === '/') {
+          if (b === 0) throw new Error('Divisão por zero');
+          res = a / b;
+        } else res = 'Operação desconhecida';
+        calcResult.style.display = 'block';
+        calcResult.textContent = `Resultado: ${res}`;
+      } catch (e){
+        calcResult.style.display = 'block';
+        calcResult.textContent = 'Erro: ' + e.message;
+      }
+    });
+
+    calcClear.addEventListener('click', ()=>{
+      numA.value = '';
+      numB.value = '';
+      op.value = '+';
+      calcResult.style.display = 'none';
+      numA.focus();
+    });
+
+    // Notas: usar localStorage
+    const noteText = document.getElementById('noteText');
+    const saveNote = document.getElementById('saveNote');
+    const notesList = document.getElementById('notesList');
+    const downloadNote = document.getElementById('downloadNote');
+
+    const STORAGE_KEY = 'exemplo_notas_v1';
+
+    function loadNotes(){
+      const raw = localStorage.getItem(STORAGE_KEY);
+      try{
+        const notes = raw ? JSON.parse(raw) : [];
+        renderNotes(notes);
+        return notes;
+      }catch{
+        localStorage.removeItem(STORAGE_KEY);
+        renderNotes([]);
+        return [];
+      }
+    }
+
+    function saveNotes(notes){
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(notes));
+      renderNotes(notes);
+    }
+
+    function renderNotes(notes){
+      notesList.innerHTML = '';
+      if(!notes.length){
+        notesList.innerHTML = '<div style="color:var(--muted)">Nenhuma nota guardada.</div>';
+        return;
+      }
+      notes.slice().reverse().forEach((n, idx)=>{
+        const el = document.createElement('div');
+        el.className = 'note';
+        const txt = document.createElement('div');
+        txt.className = 'txt';
+        txt.textContent = n.text;
+        const meta = document.createElement('div');
+        meta.className = 'small';
+        meta.textContent = new Date(n.date).toLocaleString();
+        const del = document.createElement('button');
+        del.className = 'secondary';
+        del.textContent = 'Apagar';
+        del.style.marginLeft = '8px';
+        del.addEventListener('click', ()=>{
+          const all = loadNotes();
+          // remover pela data para simplicidade
+          const filtered = all.filter(x => x.date !== n.date);
+          saveNotes(filtered);
+        });
+
+        el.appendChild(txt);
+        el.appendChild(meta);
+        el.appendChild(del);
+        notesList.appendChild(el);
+      });
+    }
+
+    saveNote.addEventListener('click', ()=>{
+      const txt = (noteText.value || '').trim();
+      if(!txt){
+        alert('Escreva algo antes de guardar.');
+        noteText.focus();
+        return;
+      }
+      const notes = loadNotes();
+      notes.push({ text: txt, date: new Date().toISOString() });
+      saveNotes(notes);
+      noteText.value = '';
+      alert('Nota guardada localmente.');
+    });
+
+    downloadNote.addEventListener('click', ()=>{
+      const notes = loadNotes();
+      if(!notes.length){
+        alert('Não há notas para descarregar.');
+        return;
+      }
+      // concatenar todas as notas
+      const content = notes.map(n => `${new Date(n.date).toLocaleString()} - ${n.text}`).join('\n\n');
+      const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'minhas_notas.txt';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    });
+
+    // carregar inicialmente
+    loadNotes();
+  </script>
+</body>
+</html>
